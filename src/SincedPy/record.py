@@ -1,10 +1,15 @@
 from __future__ import annotations
+
 import json
-from enum import Enum
+from collections.abc import Callable
 from dataclasses import dataclass, field
-from typing import Any, Callable, Protocol
-from datetime import datetime
+from datetime import UTC, datetime
+from enum import Enum
+from typing import Any, Protocol
+
 from dateutil.relativedelta import relativedelta
+
+from SincedPy.common import utc_now
 
 
 class SupportStr(Protocol):
@@ -68,7 +73,7 @@ class RecordDate:
     def valid(cls, date: str) -> bool:
         for fmt in cls._VALID_FORMATS:
             try:
-                datetime.strptime(date, fmt)
+                datetime.strptime(date, fmt).replace(tzinfo=UTC)
                 return True
             except ValueError:
                 pass
@@ -77,13 +82,13 @@ class RecordDate:
     @classmethod
     def parse(cls, date: str) -> datetime:
         try:
-            return datetime.strptime(date, cls._USER_FORMAT)
+            return datetime.strptime(date, cls._USER_FORMAT).replace(tzinfo=UTC)
         except ValueError:
             pass
 
         try:
-            parsed = datetime.strptime(date, cls._SHORT_FORMAT)
-            now = datetime.now()
+            parsed = datetime.strptime(date, cls._SHORT_FORMAT).replace(tzinfo=UTC)
+            now = utc_now()
             candidate = parsed.replace(year=now.year)
             if candidate.date() < now.date():
                 candidate = candidate.replace(year=now.year + 1)
@@ -98,7 +103,7 @@ class RecordDate:
 @dataclass
 class Record:
     title: str
-    date_created: datetime = field(default_factory=datetime.now)
+    date_created: datetime = field(default_factory=utc_now)
     category: str | None = field(default=None)
     user_date: datetime | None = field(default=None)
     recurring_delta: relativedelta | None = field(default=None)
@@ -111,7 +116,7 @@ class Record:
             relativedelta_of_string,
             RecordStatus.from_str,
         ]
-        parsed = {}
+        parsed: dict[str, Any] = {}
         for key, value in data.items():
             if value == "None":
                 parsed[key] = None
@@ -153,21 +158,21 @@ class Record:
         match record_data:
             case (title,):
                 return Record(title)
-            case (title, user_date):
-                user_date = RecordDate.parse(user_date)
+            case (title, user_date_str):
+                user_date = RecordDate.parse(user_date_str)
                 return Record(title, user_date=user_date)
-            case (title, user_date, flag) if flag.startswith("-"):
+            case (title, user_date_str, flag) if flag.startswith("-"):
                 delta = make_delta(flag[1:])
-                user_date = RecordDate.parse(user_date)
+                user_date = RecordDate.parse(user_date_str)
                 return Record(title, user_date=user_date, recurring_delta=delta)
-            case (title, user_date, flag, flag_param) if flag.startswith("-"):
+            case (title, user_date_str, flag, flag_param) if flag.startswith("-"):
                 try:
                     n = int(flag_param)
                 except ValueError:
                     err_msg = f"Value after {flag} needs to be a number"
                     raise ValueError(err_msg) from None
                 delta = make_delta(flag[1:], n)
-                user_date = datetime.fromisoformat(user_date)
+                user_date = datetime.fromisoformat(user_date_str)
                 return Record(title, user_date=user_date, recurring_delta=delta)
             case _:
                 raise ValueError("INVALID INPUT - TODO: make helper msg")
@@ -177,7 +182,7 @@ class Record:
             return self
 
         new_date = self.user_date
-        now = datetime.now()
+        now = utc_now()
 
         while new_date < now:
             new_date += self.recurring_delta

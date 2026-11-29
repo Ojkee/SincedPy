@@ -1,8 +1,10 @@
+from collections.abc import Callable
 from dataclasses import dataclass
-from datetime import datetime
-from dateutil.relativedelta import relativedelta
-import pytest
 
+import pytest
+from dateutil.relativedelta import relativedelta
+
+from SincedPy.common import utc_now
 from SincedPy.database_handler import DatabaseHandler
 from SincedPy.record import Record, RecordStatus
 
@@ -55,31 +57,31 @@ CASES: list[Case] = [
     Case(
         name="By Delta: Week",
         all_records=[
-            Record("A", user_date=datetime.now() + relativedelta(days=1)),
+            Record("A", user_date=utc_now() + relativedelta(days=1)),
             Record("B"),
             Record("C"),
             Record("D"),
         ],
         param="-w",
         expected=[
-            Record("A", user_date=datetime.now() + relativedelta(days=1)),
+            Record("A", user_date=utc_now() + relativedelta(days=1)),
         ],
     ),
     Case(
         name="By Delta: Year with recurring",
         all_records=[
-            Record("A", user_date=datetime.now() - relativedelta(years=3, months=2)),
+            Record("A", user_date=utc_now() - relativedelta(years=3, months=2)),
             Record(
                 "B",
-                user_date=datetime.now() - relativedelta(years=3, months=2),
+                user_date=utc_now() - relativedelta(years=3, months=2),
                 recurring_delta=relativedelta(years=1),
             ),
             Record("C"),
-            Record("D", user_date=datetime.now() + relativedelta(months=2)),
-            Record("E", user_date=datetime.now() + relativedelta(years=1, months=1)),
+            Record("D", user_date=utc_now() + relativedelta(months=2)),
+            Record("E", user_date=utc_now() + relativedelta(years=1, months=1)),
             Record(
                 "F",
-                user_date=datetime.now() - relativedelta(years=1, months=11),
+                user_date=utc_now() - relativedelta(years=1, months=11),
                 recurring_delta=relativedelta(months=1),
             ),
         ],
@@ -87,15 +89,15 @@ CASES: list[Case] = [
         expected=[
             Record(
                 "B",
-                user_date=datetime.now()
+                user_date=utc_now()
                 - relativedelta(years=3, months=2)
                 + relativedelta(years=4),
                 recurring_delta=relativedelta(years=1),
             ),
-            Record("D", user_date=datetime.now() + relativedelta(months=2)),
+            Record("D", user_date=utc_now() + relativedelta(months=2)),
             Record(
                 "F",
-                user_date=datetime.now()
+                user_date=utc_now()
                 - relativedelta(years=1, months=11)
                 + relativedelta(years=2),
                 recurring_delta=relativedelta(months=1),
@@ -106,7 +108,11 @@ CASES: list[Case] = [
 
 
 @pytest.mark.parametrize("case", CASES, ids=lambda c: c.name)
-def test_db_filtering(case: Case, db_handler: DatabaseHandler, precision_to_day):
+def test_db_filtering(
+    case: Case,
+    db_handler: DatabaseHandler,
+    precision_to_day: Callable,
+) -> None:
     all_records = precision_to_day(case.all_records)
     expected = precision_to_day(case.expected)
 

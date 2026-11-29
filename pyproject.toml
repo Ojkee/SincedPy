@@ -19,3 +19,14 @@ scd = "SincedPy.__main__:main"
 
 [tool.hatch.build.targets.wheel]
 packages = ["src/SincedPy"]
+
+[tool.setuptools.package-data]
+SincedPy = ["py.typed"]
+
+[tool.mypy]
+mypy_path = "src"
+
+[dependency-groups]
+dev = [
+    "types-python-dateutil>=2.9.0.20261122",
+]

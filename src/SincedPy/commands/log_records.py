@@ -15,7 +15,7 @@ class LogRecords(CommandPattern):
             option = DatabaseHandler.option_of_param(self._params[0])
             records = self._db_handler.filter_by(option)
 
-        records = map(lambda r: r.next_appearance(), records)
+        records = (r.next_appearance() for r in records)
         records = sorted(records, key=lambda r: (r.user_date is None, r.user_date))
         records = [str(record) for record in records]
         records_str = "\n".join(records) if len(records) > 0 else "No records"

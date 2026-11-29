@@ -1,9 +1,9 @@
 from __future__ import annotations
-import pickle
 
-from pathlib import Path
+import pickle
 import sys
-from typing import Callable
+from collections.abc import Callable
+from pathlib import Path
 
 from SincedPy.commands.command import CommandPattern
 from SincedPy.common import get_ctx
@@ -78,7 +78,7 @@ def _format_commands(commands: dict[str, Callable]) -> str:
     def fmt_cmd(cmd: str) -> str:
         return f"\n\t- {cmd}"
 
-    return "".join(fmt_cmd(cmd) for cmd in commands.keys())
+    return "".join(fmt_cmd(cmd) for cmd in commands)
 
 
 class _CommandHistoryManager:

@@ -1,13 +1,14 @@
 from __future__ import annotations
 
-from datetime import datetime
+from collections.abc import Generator
 from functools import singledispatchmethod
-from typing import Any, Generator
-from dateutil.relativedelta import relativedelta
-from tinydb import TinyDB, Query
+from typing import Any
 
-from SincedPy.common import get_ctx
-from SincedPy.record import Record, RecordStatus, RecordCategory, RecordDate, make_delta
+from dateutil.relativedelta import relativedelta
+from tinydb import Query, TinyDB
+
+from SincedPy.common import get_ctx, utc_now
+from SincedPy.record import Record, RecordCategory, RecordDate, RecordStatus, make_delta
 
 _db_handler: DatabaseHandler | None = None
 
@@ -15,9 +16,9 @@ _db_handler: DatabaseHandler | None = None
 def get_db_handler() -> DatabaseHandler:
     global _db_handler
     if _db_handler is None:
-        _records_db = TinyDB(get_ctx().RECORDS_PATH)
+        _records_db = TinyDB(get_ctx().records_path)
         ctx = get_ctx()
-        ctx.RECORD_DIR_PATH.mkdir(parents=True, exist_ok=True)
+        ctx.record_dir_path.mkdir(parents=True, exist_ok=True)
         _db_handler = DatabaseHandler(_records_db)
     return _db_handler
 
@@ -86,8 +87,8 @@ class DatabaseHandler:
 
     @filter_by.register
     def _(self, delta: relativedelta) -> list[Record]:
-        next_appears = map(lambda r: r.next_appearance(), self.all_records())
-        lhs = datetime.now()
+        next_appears = (r.next_appearance() for r in self.all_records())
+        lhs = utc_now()
         rhs = lhs + delta
 
         def in_time_range(r: Record) -> bool:

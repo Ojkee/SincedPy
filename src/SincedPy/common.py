@@ -1,18 +1,32 @@
-import os
-from platformdirs import user_data_dir
+from __future__ import annotations
+
+import datetime
+from dataclasses import dataclass
 from pathlib import Path
 
+from platformdirs import user_data_dir
 
+
+@dataclass(frozen=True)
 class Context:
-    SPELLING_DISTANCE = 2
+    record_dir_path: Path
+    spelling_distance = 2
 
-    if os.environ.get("SCD_DEV"):
-        RECORD_DIR_PATH = Path(__file__).parents[2] / "records"
-    else:
-        RECORD_DIR_PATH = Path(user_data_dir("SincedPy"))
+    @property
+    def records_path(self) -> Path:
+        return self.record_dir_path / "data.json"
 
-    RECORDS_PATH = RECORD_DIR_PATH / "data.json"
-    HISORY_PATH = RECORD_DIR_PATH / "history.json"
+    @property
+    def history_path(self) -> Path:
+        return self.record_dir_path / "history.json"
+
+    @classmethod
+    def production(cls) -> Context:
+        return cls(Path(user_data_dir("SincedPy")))
+
+    @classmethod
+    def development(cls) -> Context:
+        return cls(Path(__file__).parents[2] / "records")
 
 
 _ctx: Context | None = None
@@ -21,5 +35,9 @@ _ctx: Context | None = None
 def get_ctx() -> Context:
     global _ctx
     if _ctx is None:
-        _ctx = Context()
+        _ctx = Context.production()
     return _ctx
+
+
+def utc_now():
+    return datetime.datetime.now(tz=datetime.UTC)

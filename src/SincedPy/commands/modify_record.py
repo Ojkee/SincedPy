@@ -1,7 +1,7 @@
+from dataclasses import replace
 from datetime import datetime
 from functools import singledispatchmethod
 from typing import Any
-from dataclasses import replace
 
 from SincedPy.commands.command import CommandPattern
 from SincedPy.commands.commands_util import print_and_pick
