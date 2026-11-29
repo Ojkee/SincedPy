@@ -5,8 +5,8 @@ import pytest
 from tinydb import TinyDB
 from tinydb.storages import MemoryStorage
 
-from SincedPy.database_handler import DatabaseHandler
-from SincedPy.record import Record
+from sincedpy.database import DatabaseHandler
+from sincedpy.record import Record
 
 
 @pytest.fixture

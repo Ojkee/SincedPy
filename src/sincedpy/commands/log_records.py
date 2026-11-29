@@ -1,5 +1,5 @@
-from SincedPy.commands.command import CommandPattern
-from SincedPy.database_handler import DatabaseHandler
+from sincedpy.commands.command import CommandPattern
+from sincedpy.database import DatabaseHandler
 
 
 class LogRecords(CommandPattern):

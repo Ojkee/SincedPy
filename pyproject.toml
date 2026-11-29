@@ -15,10 +15,10 @@ dependencies = [
 ]
 
 [project.scripts]
-scd = "SincedPy.__main__:main"
+scd = "sincedpy.__main__:main"
 
 [tool.hatch.build.targets.wheel]
-packages = ["src/SincedPy"]
+packages = ["src/sincedpy"]
 
 [tool.setuptools.package-data]
 SincedPy = ["py.typed"]

@@ -4,9 +4,9 @@ from dataclasses import dataclass
 import pytest
 from dateutil.relativedelta import relativedelta
 
-from SincedPy.common import utc_now
-from SincedPy.database_handler import DatabaseHandler
-from SincedPy.record import Record, RecordStatus
+from sincedpy.common import utc_now
+from sincedpy.database import DatabaseHandler
+from sincedpy.record import Record, RecordStatus
 
 
 @dataclass

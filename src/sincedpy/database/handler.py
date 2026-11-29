@@ -7,8 +7,8 @@ from typing import Any
 from dateutil.relativedelta import relativedelta
 from tinydb import Query, TinyDB
 
-from SincedPy.common import get_ctx, utc_now
-from SincedPy.record import Record, RecordCategory, RecordDate, RecordStatus, make_delta
+from sincedpy.common import get_ctx, utc_now
+from sincedpy.record import Record, RecordCategory, RecordDate, RecordStatus, make_delta
 
 _db_handler: DatabaseHandler | None = None
 

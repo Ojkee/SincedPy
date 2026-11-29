@@ -5,9 +5,9 @@ import sys
 from collections.abc import Callable
 from pathlib import Path
 
-from SincedPy.commands.command import CommandPattern
-from SincedPy.common import get_ctx
-from SincedPy.database_handler import DatabaseHandler
+from sincedpy.commands.command import CommandPattern
+from sincedpy.common import get_ctx
+from sincedpy.database import DatabaseHandler
 
 from .append_record import AppendRecord
 from .log_records import LogRecords
@@ -19,7 +19,7 @@ type CommandFn = Callable[[tuple[str, ...], CommandPattern]]
 
 class CommandHandler:
     def __init__(self, db_handler: DatabaseHandler) -> None:
-        self.history = _CommandHistoryManager(get_ctx().HISORY_PATH, db_handler)
+        self.history = _CommandHistoryManager(get_ctx().history_path, db_handler)
         self._commands: dict[str, CommandFn] = {
             "undo": lambda *_: _Undo(self.history),
             "add": lambda *args: AppendRecord(db_handler, *args),

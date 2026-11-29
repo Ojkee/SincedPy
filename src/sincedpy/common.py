@@ -11,6 +11,7 @@ from platformdirs import user_data_dir
 class Context:
     record_dir_path: Path
     spelling_distance = 2
+    spelling_distance_min_word_len = 8
 
     @property
     def records_path(self) -> Path:

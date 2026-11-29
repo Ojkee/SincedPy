@@ -7,6 +7,7 @@
 - [ ] Make recurring relative to creation date if user date is not provided
 - [ ] REPL Mode
 - [ ] Mix logging parameters (e.g. @birthdays -w should show birthdays in current week)
+- [ ] Tests for commands
 
 
 # Current

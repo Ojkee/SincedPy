@@ -3,10 +3,10 @@ from datetime import datetime
 from functools import singledispatchmethod
 from typing import Any
 
-from SincedPy.commands.command import CommandPattern
-from SincedPy.commands.commands_util import print_and_pick
-from SincedPy.database_handler import DatabaseHandler
-from SincedPy.record import Record, RecordCategory, RecordStatus
+from sincedpy.commands.command import CommandPattern
+from sincedpy.commands.commands_util import print_and_pick
+from sincedpy.database import DatabaseHandler
+from sincedpy.record import Record, RecordCategory, RecordStatus
 
 
 class ModifyRecord(CommandPattern):

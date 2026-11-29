@@ -9,7 +9,7 @@ from typing import Any, Protocol
 
 from dateutil.relativedelta import relativedelta
 
-from SincedPy.common import utc_now
+from sincedpy.common import utc_now
 
 
 class SupportStr(Protocol):

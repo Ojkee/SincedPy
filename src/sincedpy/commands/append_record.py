@@ -1,9 +1,9 @@
 from functools import cache
 
-from SincedPy.commands.command import CommandPattern
-from SincedPy.common import get_ctx
-from SincedPy.database_handler import DatabaseHandler
-from SincedPy.record import Record, RecordCategory
+from sincedpy.commands.command import CommandPattern
+from sincedpy.common import get_ctx
+from sincedpy.database import DatabaseHandler
+from sincedpy.record import Record, RecordCategory
 
 from .commands_util import extract_one
 
@@ -50,7 +50,7 @@ add name DD/MM/YYYY -[d/w/m/y] number # adds recurring record, number is optiona
             if record.title == title:
                 return record
             if (
-                len(record.title) > ctx.spelling_distance
+                len(record.title) > ctx.spelling_distance_min_word_len
                 and levenshtein(record.title, title) <= ctx.spelling_distance
             ):
                 return record
