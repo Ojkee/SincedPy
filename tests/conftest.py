@@ -2,6 +2,7 @@ from collections.abc import Generator
 from datetime import UTC, datetime
 
 import pytest
+from dateutil.relativedelta import relativedelta
 from tinydb import TinyDB
 from tinydb.storages import MemoryStorage
 
@@ -40,3 +41,14 @@ def precision_to_day():
         return [set_one(record) for record in records]
 
     return setter
+
+
+class TimeProviderStub:
+    def __init__(self, value: datetime) -> None:
+        self._value = value
+
+    def __call__(self) -> datetime:
+        return self._value
+
+    def __add__(self, dt: relativedelta) -> datetime:
+        return self._value + dt

@@ -7,7 +7,7 @@ from typing import Any
 from dateutil.relativedelta import relativedelta
 from tinydb import Query, TinyDB
 
-from sincedpy.common import get_ctx, utc_now
+from sincedpy.common import TimeProvider, get_ctx, utc_now
 from sincedpy.record import Record, RecordCategory, RecordDate, RecordStatus, make_delta
 
 _db_handler: DatabaseHandler | None = None
@@ -24,8 +24,13 @@ def get_db_handler() -> DatabaseHandler:
 
 
 class DatabaseHandler:
-    def __init__(self, database: TinyDB) -> None:
+    def __init__(
+        self,
+        database: TinyDB,
+        time_now: TimeProvider | None = None,
+    ) -> None:
         self._db = database
+        self._now_fn = time_now if time_now is not None else utc_now
 
     def append_record(self, record: Record) -> None:
         self._db.insert(record.to_dict())
@@ -83,18 +88,18 @@ class DatabaseHandler:
         if not isinstance(records, list):
             return [Record.from_dict(records)]
 
-        return list(map(Record.from_dict, records))
+        return [Record.from_dict(record) for record in records]
 
     @filter_by.register
     def _(self, delta: relativedelta) -> list[Record]:
         next_appears = (r.next_appearance() for r in self.all_records())
-        lhs = utc_now()
+        lhs = self._now_fn()
         rhs = lhs + delta
 
         def in_time_range(r: Record) -> bool:
             return r.user_date is not None and lhs <= r.user_date <= rhs
 
-        return list(filter(in_time_range, next_appears))
+        return [appear for appear in next_appears if in_time_range(appear)]
 
     def drop_all(self) -> None:
         self._db.drop_tables()

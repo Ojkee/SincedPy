@@ -3,6 +3,7 @@ from __future__ import annotations
 import datetime
 from dataclasses import dataclass
 from pathlib import Path
+from typing import Protocol, runtime_checkable
 
 from platformdirs import user_data_dir
 
@@ -38,6 +39,11 @@ def get_ctx() -> Context:
     if _ctx is None:
         _ctx = Context.production()
     return _ctx
+
+
+@runtime_checkable
+class TimeProvider(Protocol):
+    def __call__(self) -> datetime.datetime: ...
 
 
 def utc_now():

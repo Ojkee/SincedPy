@@ -9,7 +9,7 @@ from typing import Any, Protocol
 
 from dateutil.relativedelta import relativedelta
 
-from sincedpy.common import utc_now
+from sincedpy.common import TimeProvider, utc_now
 
 
 class SupportStr(Protocol):
@@ -80,7 +80,11 @@ class RecordDate:
         return False
 
     @classmethod
-    def parse(cls, date: str) -> datetime:
+    def parse(
+        cls,
+        date: str,
+        time_now: TimeProvider | None = None,
+    ) -> datetime:
         try:
             return datetime.strptime(date, cls._USER_FORMAT).replace(tzinfo=UTC)
         except ValueError:
@@ -88,7 +92,7 @@ class RecordDate:
 
         try:
             parsed = datetime.strptime(date, cls._SHORT_FORMAT).replace(tzinfo=UTC)
-            now = utc_now()
+            now = time_now() if time_now is not None else utc_now()
             candidate = parsed.replace(year=now.year)
             if candidate.date() < now.date():
                 candidate = candidate.replace(year=now.year + 1)
@@ -177,12 +181,15 @@ class Record:
             case _:
                 raise ValueError("INVALID INPUT - TODO: make helper msg")
 
-    def next_appearance(self) -> Record:
+    def next_appearance(
+        self,
+        time_now: TimeProvider | None = None,
+    ) -> Record:
         if not self.recurring_delta or not self.user_date:
             return self
 
         new_date = self.user_date
-        now = utc_now()
+        now = time_now() if time_now is not None else utc_now()
 
         while new_date < now:
             new_date += self.recurring_delta
