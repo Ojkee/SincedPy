@@ -14,9 +14,9 @@
 - [ ] add `utc_now()` factory to common
 
 # Bugs
-- [ ] creating task with 31th day in month with recurring monthy, for 30-day months `user_date` will shrink to 30th day
 
 # Done
+- [x] Bugfix: creating task with 31th day in month with recurring monthy, for 30-day months `user_date` will shrink to 30th day
 - [x] Implement help command
 - [x] Handling DD/MM/YYYY date format
 - [x] Documentation in README

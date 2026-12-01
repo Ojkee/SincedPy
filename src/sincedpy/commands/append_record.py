@@ -15,7 +15,10 @@ class AppendRecord(CommandPattern):
 
     def execute(self) -> None:
         category, self._params = extract_one(self._params, RecordCategory.valid)
-        new_record = Record.of_params(*self._params)
+        new_record = Record.of_params(
+            *self._params,
+            time_now=self._db_handler.time_provider,
+        )
         new_record.category = RecordCategory(category).value
 
         x = "y"

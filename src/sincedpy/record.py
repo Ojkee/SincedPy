@@ -158,17 +158,27 @@ class Record:
         return str(self.to_dict())
 
     @classmethod
-    def of_params(cls, *record_data: str) -> Record:
+    def of_params(
+        cls,
+        *record_data: str,
+        time_now: TimeProvider | None = None,
+    ) -> Record:
+        date_created = time_now() if time_now is not None else utc_now()
         match record_data:
             case (title,):
-                return Record(title)
+                return Record(title, date_created=date_created)
             case (title, user_date_str):
-                user_date = RecordDate.parse(user_date_str)
-                return Record(title, user_date=user_date)
+                user_date = RecordDate.parse(user_date_str, time_now)
+                return Record(title, date_created=date_created, user_date=user_date)
             case (title, user_date_str, flag) if flag.startswith("-"):
                 delta = make_delta(flag[1:])
-                user_date = RecordDate.parse(user_date_str)
-                return Record(title, user_date=user_date, recurring_delta=delta)
+                user_date = RecordDate.parse(user_date_str, time_now)
+                return Record(
+                    title,
+                    date_created=date_created,
+                    user_date=user_date,
+                    recurring_delta=delta,
+                )
             case (title, user_date_str, flag, flag_param) if flag.startswith("-"):
                 try:
                     n = int(flag_param)
@@ -177,7 +187,12 @@ class Record:
                     raise ValueError(err_msg) from None
                 delta = make_delta(flag[1:], n)
                 user_date = datetime.fromisoformat(user_date_str)
-                return Record(title, user_date=user_date, recurring_delta=delta)
+                return Record(
+                    title,
+                    date_created=date_created,
+                    user_date=user_date,
+                    recurring_delta=delta,
+                )
             case _:
                 raise ValueError("INVALID INPUT - TODO: make helper msg")
 
@@ -188,11 +203,14 @@ class Record:
         if not self.recurring_delta or not self.user_date:
             return self
 
-        new_date = self.user_date
+        anchor = self.user_date
         now = time_now() if time_now is not None else utc_now()
 
+        new_date = anchor
+        step = 1
         while new_date < now:
-            new_date += self.recurring_delta
+            new_date = anchor + self.recurring_delta * step
+            step += 1
 
         return Record(
             title=self.title,

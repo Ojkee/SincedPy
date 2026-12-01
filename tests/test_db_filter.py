@@ -2,11 +2,15 @@ from collections.abc import Callable
 from dataclasses import dataclass
 
 import pytest
+from conftest import FROZEN_NOW
 from dateutil.relativedelta import relativedelta
 
-from sincedpy.common import utc_now
 from sincedpy.database import DatabaseHandler
 from sincedpy.record import Record, RecordStatus
+
+
+def rec(title: str, **kwargs) -> Record:
+    return Record(title, date_created=FROZEN_NOW, **kwargs)
 
 
 @dataclass
@@ -21,85 +25,83 @@ CASES: list[Case] = [
     Case(
         name="By Name",
         all_records=[
-            Record("A"),
-            Record("B"),
-            Record("C"),
-            Record("D"),
+            rec("A"),
+            rec("B"),
+            rec("C"),
+            rec("D"),
         ],
         param="C",
-        expected=[Record("C")],
+        expected=[rec("C")],
     ),
     Case(
         name="By Category",
         all_records=[
-            Record("A", category="foo"),
-            Record("B"),
-            Record("C", category="bar"),
-            Record("D", category="foo"),
+            rec("A", category="foo"),
+            rec("B"),
+            rec("C", category="bar"),
+            rec("D", category="foo"),
         ],
         param="@foo",
-        expected=[Record("A", category="foo"), Record("D", category="foo")],
+        expected=[rec("A", category="foo"), rec("D", category="foo")],
     ),
     Case(
         name="By Status",
         all_records=[
-            Record("A", category="foo"),
-            Record("B", status=RecordStatus.DONE),
-            Record("C", category="bar", status=RecordStatus.DONE),
-            Record("D", category="foo", status=RecordStatus.CANCELED),
+            rec("A", category="foo"),
+            rec("B", status=RecordStatus.DONE),
+            rec("C", category="bar", status=RecordStatus.DONE),
+            rec("D", category="foo", status=RecordStatus.CANCELED),
         ],
         param="done",
         expected=[
-            Record("B", status=RecordStatus.DONE),
-            Record("C", category="bar", status=RecordStatus.DONE),
+            rec("B", status=RecordStatus.DONE),
+            rec("C", category="bar", status=RecordStatus.DONE),
         ],
     ),
     Case(
         name="By Delta: Week",
         all_records=[
-            Record("A", user_date=utc_now() + relativedelta(days=1)),
-            Record("B"),
-            Record("C"),
-            Record("D"),
+            rec("A", user_date=FROZEN_NOW + relativedelta(days=1)),
+            rec("B"),
+            rec("C"),
+            rec("D"),
         ],
         param="-w",
         expected=[
-            Record("A", user_date=utc_now() + relativedelta(days=1)),
+            rec("A", user_date=FROZEN_NOW + relativedelta(days=1)),
         ],
     ),
     Case(
         name="By Delta: Year with recurring",
         all_records=[
-            Record("A", user_date=utc_now() - relativedelta(years=3, months=2)),
-            Record(
+            rec("A", user_date=FROZEN_NOW - relativedelta(years=3, months=2)),
+            rec(
                 "B",
-                user_date=utc_now() - relativedelta(years=3, months=2),
+                user_date=FROZEN_NOW - relativedelta(years=3, months=2),
                 recurring_delta=relativedelta(years=1),
             ),
-            Record("C"),
-            Record("D", user_date=utc_now() + relativedelta(months=2)),
-            Record("E", user_date=utc_now() + relativedelta(years=1, months=1)),
-            Record(
+            rec("C"),
+            rec("D", user_date=FROZEN_NOW + relativedelta(months=2)),
+            rec("E", user_date=FROZEN_NOW + relativedelta(years=1, months=1)),
+            rec(
                 "F",
-                user_date=utc_now() - relativedelta(years=1, months=11),
+                user_date=FROZEN_NOW - relativedelta(years=1, months=11),
                 recurring_delta=relativedelta(months=1),
             ),
         ],
         param="-y",
         expected=[
-            Record(
+            rec(
                 "B",
-                user_date=utc_now()
+                user_date=FROZEN_NOW
                 - relativedelta(years=3, months=2)
                 + relativedelta(years=4),
                 recurring_delta=relativedelta(years=1),
             ),
-            Record("D", user_date=utc_now() + relativedelta(months=2)),
-            Record(
+            rec("D", user_date=FROZEN_NOW + relativedelta(months=2)),
+            rec(
                 "F",
-                user_date=utc_now()
-                - relativedelta(years=1, months=11)
-                + relativedelta(years=2),
+                user_date=FROZEN_NOW,
                 recurring_delta=relativedelta(months=1),
             ),
         ],
@@ -119,6 +121,6 @@ def test_db_filtering(
     for record in all_records:
         db_handler.append_record(record)
 
-    option = DatabaseHandler.option_of_param(case.param)
+    option = db_handler.option_of_param(case.param)
     result = db_handler.filter_by(option)
     assert result == expected

@@ -32,17 +32,20 @@ class DatabaseHandler:
         self._db = database
         self._now_fn = time_now if time_now is not None else utc_now
 
+    @property
+    def time_provider(self) -> TimeProvider:
+        return self._now_fn
+
     def append_record(self, record: Record) -> None:
         self._db.insert(record.to_dict())
 
     def all_records(self) -> Generator[Record]:
         yield from (Record.from_dict(rec) for rec in self._db.all())
 
-    @staticmethod
-    def option_of_param(param: str) -> Any:
+    def option_of_param(self, param: str) -> Any:
         validators = [
             (RecordCategory.valid, lambda c: RecordCategory(c)),
-            (RecordDate.valid, lambda d: RecordDate.parse(d)),
+            (RecordDate.valid, lambda d: RecordDate.parse(d, self._now_fn)),
             (RecordStatus.valid, lambda s: RecordStatus.from_str(s)),
             (lambda f: f in ["-y", "-m", "-w", "-d"], lambda f: make_delta(f[1])),
         ]
@@ -92,7 +95,9 @@ class DatabaseHandler:
 
     @filter_by.register
     def _(self, delta: relativedelta) -> list[Record]:
-        next_appears = (r.next_appearance() for r in self.all_records())
+        next_appears = (
+            r.next_appearance(self._now_fn) for r in self.all_records()
+        )
         lhs = self._now_fn()
         rhs = lhs + delta
 

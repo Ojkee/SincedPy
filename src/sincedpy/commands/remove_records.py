@@ -18,7 +18,7 @@ class RemoveRecords(CommandPattern):
                     self._records = list(self._db_handler.all_records())
                     self._db_handler.drop_all()
             case [param, *_]:
-                option = DatabaseHandler.option_of_param(param)
+                option = self._db_handler.option_of_param(param)
                 self._records = self._db_handler.filter_by(option)
                 self._db_handler.drop_by(option)
 

@@ -18,7 +18,7 @@ class ModifyRecord(CommandPattern):
     def execute(self) -> None:
         match self._params:
             case [title, option_param, *_]:
-                option = DatabaseHandler.option_of_param(option_param)
+                option = self._db_handler.option_of_param(option_param)
                 records = self._db_handler.filter_by(title)
             case _:
                 err_msg = "Syndax for mod command: `mod <title> <new option>`"

@@ -10,10 +10,29 @@ from sincedpy.database import DatabaseHandler
 from sincedpy.record import Record
 
 
+class TimeProviderStub:
+    def __init__(self, value: datetime) -> None:
+        self._value = value
+
+    def __call__(self) -> datetime:
+        return self._value
+
+    def __add__(self, dt: relativedelta) -> datetime:
+        return self._value + dt
+
+
+FROZEN_NOW = datetime(2024, 6, 15, tzinfo=UTC)
+
+
 @pytest.fixture
-def db_handler() -> Generator[DatabaseHandler]:
+def time_stub() -> TimeProviderStub:
+    return TimeProviderStub(FROZEN_NOW)
+
+
+@pytest.fixture
+def db_handler(time_stub: TimeProviderStub) -> Generator[DatabaseHandler]:
     db = TinyDB(storage=MemoryStorage)
-    yield DatabaseHandler(db)
+    yield DatabaseHandler(db, time_now=time_stub)
     db.close()
 
 
@@ -41,14 +60,3 @@ def precision_to_day():
         return [set_one(record) for record in records]
 
     return setter
-
-
-class TimeProviderStub:
-    def __init__(self, value: datetime) -> None:
-        self._value = value
-
-    def __call__(self) -> datetime:
-        return self._value
-
-    def __add__(self, dt: relativedelta) -> datetime:
-        return self._value + dt
